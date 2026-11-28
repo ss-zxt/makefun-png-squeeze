@@ -350,22 +350,28 @@ function squeeze(rgba, width, height) {
     }
   }
   // Finals: re-deflate the finalists' data harder; the smallest whole file wins.
-  // The screen's winner also gets the custom optimal-parse deflater (below), with a
-  // match-search budget scaled to the data size so the whole set stays in its wall.
+  // The zlib winner then also goes through the custom optimal-parse deflater
+  // (below), with a match-search budget scaled to the data size so the whole set
+  // stays in its wall.
   let best = null;
-  finalists.forEach((f, idx) => {
+  let bestData = null;
+  let bestForm = null;
+  for (const f of finalists) {
     const streams = [f.stream];
     for (const opts of FINAL_OPTS) streams.push(deflateSync(f.data, opts));
-    if (idx === 0) {
-      const size = f.data.length;
-      const chain = size <= 1_100_000 ? 768 : size <= 2_000_000 ? 512 : 256;
-      streams.push(deflateCustom(f.data, chain));
-    }
     for (const stream of streams) {
       const file = pngFile(width, height, f.form.colourType, f.form.plte, f.form.trns, stream);
-      if (best === null || file.length < best.length) best = file;
+      if (best === null || file.length < best.length) {
+        best = file;
+        bestData = f.data;
+        bestForm = f.form;
+      }
     }
-  });
+  }
+  const size = bestData.length;
+  const chain = size <= 1_100_000 ? 768 : size <= 2_000_000 ? 512 : 256;
+  const custom = pngFile(width, height, bestForm.colourType, bestForm.plte, bestForm.trns, deflateCustom(bestData, chain));
+  if (custom.length < best.length) best = custom;
   return best;
 }
 
