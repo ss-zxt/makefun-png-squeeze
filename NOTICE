@@ -1,0 +1,9 @@
+This program is an independent implementation written for the make.fun
+png-squeeze-01 bounty. It builds on the PNG format (ISO/IEC 15948) and the
+DEFLATE compressed data format (RFC 1951) / zlib format (RFC 1950), and uses
+Node.js built-in modules only.
+
+The competition's reference material (the fixed-paeth baseline and the scale
+compressor published in the bounty kit) is make.fun's own code, MIT licensed;
+this entry was written from the format specifications and the published
+scoring rules, and shares no code with it.
